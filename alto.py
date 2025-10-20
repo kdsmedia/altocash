@@ -19,14 +19,14 @@ from telegram.constants import ParseMode
 # --- ⚠️ KONFIGURASI BOT & DATABASE (WAJIB GANTI) ⚠️ ---
 
 # GANTI DENGAN TOKEN ASLI ANDA
-TOKEN = os.getenv("ALTOCASH_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN_HERE") 
+TOKEN = os.getenv("ALTOCASH_BOT_TOKEN", "8189067769:AAG1xF2u5aNxnaAUie_hkeGLNow7VJEUpB4") 
 
 # KONFIGURASI DATABASE MYSQL
 DB_CONFIG = {
     'host': 'localhost',
-    'user': 'your_mysql_user',     
-    'password': 'your_mysql_password', 
-    'database': 'altocash_db',      
+    'user': 'myid1250_chas',     
+    'password': 'Kdsmedia@123', 
+    'database': 'myid1250_chas',      
     'autocommit': True
 }
 
@@ -50,8 +50,8 @@ VIP_MODIFIERS = { 0: 1, 1: 2, 2: 3, 3: 4 }
 VIP_UPGRADE_COST = { 1: 50000, 2: 150000, 3: 300000 }
 
 PAYMENT_METHODS = {
-    'dana': {'nama': 'DANA', 'nomor': '0812-XXXX-7890 (a.n DANI)'},
-    'gopay': {'nama': 'GOPAY', 'nomor': '0857-XXXX-1234 (a.n VINA)'},
+    'dana': {'nama': 'DANA', 'nomor': '0858-1389-9649'},
+    'gopay': {'nama': 'GOPAY', 'nomor': '0858-1389-9649'},
 }
 
 # --- KEYBOARD DEFINITIONS ---
@@ -287,7 +287,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     await ensure_user_exists(user.id, user.first_name, referrer_id)
     pesan_sambutan = (
-        f"👋 Halo, **{user.first_name}**! Selamat datang di **ALTOCASH Bot**! 🚀\n\n"
+        f"👋 Halo, **{user.first_name}**! Selamat datang di **ALTOCASH**! 🚀\n\n"
         "ALTOCASH adalah platform yang memudahkan Anda mendapatkan saldo dan penghasilan tambahan. Silakan pilih menu di bawah ini:"
     )
     await update.message.reply_text(pesan_sambutan, reply_markup=markup_menu_utama, parse_mode=ParseMode.MARKDOWN)
