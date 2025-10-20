@@ -1,0 +1,96 @@
+-- Pastikan Anda sudah membuat database, misalnya:
+-- CREATE DATABASE IF NOT EXISTS altocash_db;
+-- USE altocash_db;
+
+-- --------------------------------------------------------
+-- 1. STRUKTUR TABEL `users`
+-- Menyimpan data profil, saldo, dan level VIP pengguna.
+-- --------------------------------------------------------
+
+-- Menggunakan `IF NOT EXISTS` agar aman jika Anda menjalankan ulang
+CREATE TABLE IF NOT EXISTS `users` (
+    -- ID unik pengguna (PRIMARY KEY) sesuai dengan ID Telegram
+    `user_id` BIGINT NOT NULL PRIMARY KEY,
+    -- Nama depan pengguna di Telegram
+    `nama_telegram` VARCHAR(255) NOT NULL,
+    -- Saldo utama pengguna. DECIMAL(15, 2) untuk akurasi mata uang.
+    `saldo` DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+    -- Level VIP: 0 (Default), 1, 2, atau 3.
+    `vip_level` INT NOT NULL DEFAULT 0,
+    -- Tanggal upgrade VIP terakhir
+    `vip_upgrade_date` DATE NULL,
+    -- Status level loyalitas (misal: Bronze, Silver, Gold) - Opsional
+    `status_level` VARCHAR(50) NOT NULL DEFAULT 'Bronze',
+    
+    -- Data Tugas & Referral
+    `total_tugas_selesai` INT NOT NULL DEFAULT 0,
+    `total_referral` INT NOT NULL DEFAULT 0,
+    -- ID Telegram pengguna yang mereferensikan
+    `referrer_id` BIGINT NULL, 
+    -- Tanggal terakhir klaim bonus harian
+    `last_claim_date` DATE NULL,
+    
+    -- Tanggal pengguna pertama kali bergabung
+    `tgl_gabung` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indexing untuk pencarian cepat
+CREATE INDEX idx_referrer ON users(referrer_id);
+CREATE INDEX idx_vip_level ON users(vip_level);
+
+-- --------------------------------------------------------
+-- 2. STRUKTUR TABEL `transactions`
+-- Menyimpan semua riwayat transaksi keuangan.
+-- Status yang digunakan: SCHEDULED (untuk Topup Auto-Approve), APPROVED, REJECTED, PENDING (untuk Tarik Saldo).
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `transactions` (
+    -- ID unik untuk setiap transaksi
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    -- ID pengguna yang melakukan transaksi (Kunci Asing ke tabel users)
+    `user_id` BIGINT NOT NULL,
+    -- Jenis transaksi: TOPUP, WITHDRAW, BONUS_DAILY, BONUS_TASK, VIP_UPGRADE, dll.
+    `type` VARCHAR(50) NOT NULL,
+    -- Nominal transaksi (positif untuk penambahan, negatif untuk pengeluaran)
+    `amount` DECIMAL(15, 2) NOT NULL,
+    -- Status transaksi: PENDING, APPROVED, REJECTED, SCHEDULED
+    `status` VARCHAR(50) NOT NULL DEFAULT 'PENDING',
+    -- Keterangan tambahan (misal: "Topup DANA", "Pencairan ke BRI")
+    `description` TEXT NULL,
+    -- Waktu transaksi dibuat
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- Waktu pemrosesan/persetujuan (oleh sistem/admin)
+    `processed_at` DATETIME NULL,
+    
+    -- Kunci Asing (Foreign Key) yang menghubungkan ke tabel users
+    CONSTRAINT fk_user_transaction
+        FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+-- Indexing untuk pencarian cepat
+CREATE INDEX idx_tx_status ON transactions(status);
+CREATE INDEX idx_tx_type ON transactions(type);
+
+-- --------------------------------------------------------
+-- 3. STRUKTUR TABEL `topup_details`
+-- Menyimpan detail tambahan khusus untuk transaksi Topup (bukti transfer).
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `topup_details` (
+    -- ID unik Topup (PRIMARY KEY)
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    -- ID transaksi yang terkait (Kunci Asing ke tabel transactions)
+    `transaction_id` INT NOT NULL,
+    -- Metode transfer (DANA, GOPAY, BANK)
+    `payment_method` VARCHAR(50) NOT NULL,
+    -- Nama bank/e-wallet pengirim dan nama pengirim
+    `sender_detail` VARCHAR(255) NULL,
+    -- ID file foto bukti transfer Telegram 
+    `proof_file_id` VARCHAR(255) NULL,
+    
+    -- Kunci Asing (Foreign Key) yang menghubungkan ke tabel transactions
+    CONSTRAINT fk_transaction_topup
+        FOREIGN KEY (transaction_id) REFERENCES transactions(id)
+        ON DELETE CASCADE
+);
